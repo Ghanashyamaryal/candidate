@@ -9,7 +9,7 @@ const Header = () => {
   const navItems = [
     { label: "Home", href: "/" },
     { label: "Candidates", href: "/candidates" },
-    { label: "Elections", href: "/elections" },
+    { label: "Compare", href: "/compare" },
     { label: "Blog", href: "/blog" },
     { label: "About", href: "/about" },
   ];

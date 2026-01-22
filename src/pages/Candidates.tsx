@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
@@ -169,13 +170,13 @@ const Candidates = () => {
 
             <div className={`grid gap-6 ${viewMode === "grid" ? "md:grid-cols-2 lg:grid-cols-3" : "grid-cols-1"}`}>
               {candidates.map((candidate, index) => (
-                <Card
-                  key={candidate.id}
-                  className={`overflow-hidden border-border hover:border-primary/50 transition-all duration-300 shadow-card hover:shadow-elevated cursor-pointer group animate-fade-in ${
-                    viewMode === "list" ? "flex" : ""
-                  }`}
-                  style={{ animationDelay: `${index * 0.05}s` }}
-                >
+                <Link key={candidate.id} to={`/candidates/${candidate.id}`}>
+                  <Card
+                    className={`overflow-hidden border-border hover:border-primary/50 transition-all duration-300 shadow-card hover:shadow-elevated cursor-pointer group animate-fade-in ${
+                      viewMode === "list" ? "flex" : ""
+                    }`}
+                    style={{ animationDelay: `${index * 0.05}s` }}
+                  >
                   <CardContent className={`p-0 ${viewMode === "list" ? "flex w-full" : ""}`}>
                     <div className={`bg-secondary overflow-hidden ${viewMode === "list" ? "w-32 h-32" : "aspect-[4/3]"}`}>
                       <img
@@ -206,10 +207,11 @@ const Candidates = () => {
                           <span>📚 {candidate.education}</span>
                           <span>⏱️ {candidate.experience}</span>
                         </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
               ))}
             </div>
 
