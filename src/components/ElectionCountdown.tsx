@@ -12,11 +12,11 @@ interface TimeLeft {
 
 const ElectionCountdown = () => {
   // Election date for Nepal 2082 (approximate - adjust as needed)
-  const electionDate = new Date("2025-11-15T00:00:00");
-  
+  const electionDate = new Date("2026-03-5T00:00:00");
+
   const calculateTimeLeft = (): TimeLeft => {
     const difference = +electionDate - +new Date();
-    
+
     if (difference > 0) {
       return {
         days: Math.floor(difference / (1000 * 60 * 60 * 24)),
@@ -25,7 +25,7 @@ const ElectionCountdown = () => {
         seconds: Math.floor((difference / 1000) % 60),
       };
     }
-    
+
     return { days: 0, hours: 0, minutes: 0, seconds: 0 };
   };
 
@@ -56,7 +56,7 @@ const ElectionCountdown = () => {
               Countdown to Election 2082
             </span>
           </div>
-          
+
           <div className="grid grid-cols-4 gap-4 md:gap-8 mb-6">
             {timeBlocks.map((block) => (
               <div key={block.label} className="text-center">
@@ -71,7 +71,7 @@ const ElectionCountdown = () => {
               </div>
             ))}
           </div>
-          
+
           <p className="text-sm opacity-80 flex items-center justify-center gap-2">
             <Clock className="h-4 w-4" />
             Every vote counts. Make yours informed.
