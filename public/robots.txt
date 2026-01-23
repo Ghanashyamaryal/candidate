@@ -1,14 +1,8 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# robots.txt is now generated dynamically via src/app/robots.ts
+# This file is kept for fallback compatibility
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+
+Sitemap: https://knowyourcandidate.com.np/sitemap.xml

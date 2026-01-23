@@ -1,9 +1,19 @@
+import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, User, ArrowRight } from "lucide-react";
+import { createMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = createMetadata({
+  title: "Election News & Analysis Blog",
+  description: "Stay informed with expert analysis, educational guides, and the latest updates on Nepal's political landscape. Read about electoral systems, party positions, voter guides, and election insights.",
+  path: "/blog",
+  type: "website",
+  tags: ["election news", "political analysis", "voter guide", "Nepal politics", "election insights"],
+});
 
 const blogPosts = [
   {
@@ -70,7 +80,7 @@ const blogPosts = [
 
 const categories = ["All", "Education", "Analysis", "Guide", "Feature", "Opinion"];
 
-const Blog = () => {
+export default function BlogPage() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -168,6 +178,4 @@ const Blog = () => {
       <Footer />
     </div>
   );
-};
-
-export default Blog;
+}

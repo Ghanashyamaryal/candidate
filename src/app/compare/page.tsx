@@ -1,5 +1,7 @@
+"use client";
+
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
@@ -153,7 +155,7 @@ const allCandidates = [
   },
 ];
 
-const Compare = () => {
+export default function ComparePage() {
   const [selectedCandidates, setSelectedCandidates] = useState<number[]>([1, 2]);
 
   const addCandidate = (id: string) => {
@@ -270,7 +272,7 @@ const Compare = () => {
                                 <span className="text-xs text-accent">{candidate.party}</span>
                               </div>
                               <Link 
-                                to={`/candidates/${candidate.id}`}
+                                href={`/candidates/${candidate.id}`}
                                 className="font-serif font-bold text-foreground hover:text-primary transition-colors"
                               >
                                 {candidate.name}
@@ -404,7 +406,7 @@ const Compare = () => {
                       <td className="p-4"></td>
                       {candidatesToCompare.map(candidate => (
                         <td key={candidate.id} className="p-4 text-center">
-                          <Link to={`/candidates/${candidate.id}`}>
+                          <Link href={`/candidates/${candidate.id}`}>
                             <Button variant="outline" size="sm">
                               View Full Profile
                             </Button>
@@ -442,6 +444,4 @@ const Compare = () => {
       <Footer />
     </div>
   );
-};
-
-export default Compare;
+}

@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Target, Eye, Users, Shield, Mail } from "lucide-react";
+import { createMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = createMetadata({
+  title: "About Us - Empowering Informed Democracy",
+  description: "KnowYourCandidate is Nepal's leading non-partisan platform dedicated to providing citizens with transparent, verified information about political candidates and elections.",
+  path: "/about",
+  tags: ["about", "mission", "transparency", "democracy", "Nepal politics"],
+});
 
 const values = [
   {
@@ -31,26 +40,26 @@ const team = [
   {
     name: "Prakash Adhikari",
     role: "Founder & Editor",
-    image: "/placeholder.svg",
+    image: "https://ui-avatars.com/api/?name=Prakash+Adhikari&background=1e3a5f&color=fff&size=128",
   },
   {
     name: "Sunita Sharma",
     role: "Research Director",
-    image: "/placeholder.svg",
+    image: "https://ui-avatars.com/api/?name=Sunita+Sharma&background=7c3aed&color=fff&size=128",
   },
   {
     name: "Rajesh Thapa",
     role: "Technical Lead",
-    image: "/placeholder.svg",
+    image: "https://ui-avatars.com/api/?name=Rajesh+Thapa&background=0891b2&color=fff&size=128",
   },
   {
     name: "Anita Gurung",
     role: "Content Manager",
-    image: "/placeholder.svg",
+    image: "https://ui-avatars.com/api/?name=Anita+Gurung&background=ec4899&color=fff&size=128",
   },
 ];
 
-const About = () => {
+export default function AboutPage() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -181,6 +190,4 @@ const About = () => {
       <Footer />
     </div>
   );
-};
-
-export default About;
+}

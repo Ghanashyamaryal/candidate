@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, Clock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -56,10 +57,12 @@ const BlogPreview = () => {
               Stay informed with our expert analysis, guides, and breaking news.
             </p>
           </div>
-          <Button variant="outline" className="self-start md:self-auto">
-            View All Articles
-            <ArrowRight className="h-4 w-4 ml-2" />
-          </Button>
+          <Link href="/blog">
+            <Button variant="outline" className="self-start md:self-auto">
+              View All Articles
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Button>
+          </Link>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-8">

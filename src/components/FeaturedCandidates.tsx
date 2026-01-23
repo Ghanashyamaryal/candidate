@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -5,39 +6,39 @@ import { Badge } from "@/components/ui/badge";
 
 const candidates = [
   {
-    id: 1,
-    name: "Ram Bahadur Sharma",
-    party: "Nepali Congress",
-    constituency: "Kathmandu-1",
-    position: "Parliamentary Candidate",
-    image: "/placeholder.svg",
-    partyColor: "bg-red-500",
-  },
-  {
-    id: 2,
-    name: "Sita Devi Thapa",
+    id: 7,
+    name: "KP Sharma Oli",
     party: "CPN-UML",
-    constituency: "Lalitpur-2",
-    position: "Parliamentary Candidate",
-    image: "/placeholder.svg",
+    constituency: "Jhapa-5",
+    position: "Prime Minister",
+    image: "https://ui-avatars.com/api/?name=KP+Sharma+Oli&background=2563EB&color=fff&size=256",
     partyColor: "bg-blue-600",
   },
   {
-    id: 3,
-    name: "Krishna Prasad Oli",
-    party: "Maoist Centre",
-    constituency: "Bhaktapur-1",
-    position: "Parliamentary Candidate",
-    image: "/placeholder.svg",
+    id: 8,
+    name: "Sher Bahadur Deuba",
+    party: "Nepali Congress",
+    constituency: "Dadeldhura-1",
+    position: "Former Prime Minister",
+    image: "https://ui-avatars.com/api/?name=Sher+Bahadur+Deuba&background=DC2626&color=fff&size=256",
+    partyColor: "bg-red-500",
+  },
+  {
+    id: 6,
+    name: "Pushpa Kamal Dahal",
+    party: "CPN (Maoist Centre)",
+    constituency: "Gorkha-2",
+    position: "Former Prime Minister",
+    image: "https://ui-avatars.com/api/?name=Pushpa+Kamal+Dahal&background=B91C1C&color=fff&size=256",
     partyColor: "bg-red-700",
   },
   {
-    id: 4,
-    name: "Gita Kumari Rai",
-    party: "RSP",
-    constituency: "Morang-3",
-    position: "Parliamentary Candidate",
-    image: "/placeholder.svg",
+    id: 5,
+    name: "Rabi Lamichhane",
+    party: "Rastriya Swatantra Party",
+    constituency: "Chitwan-2",
+    position: "RSP President",
+    image: "https://ui-avatars.com/api/?name=Rabi+Lamichhane&background=F97316&color=fff&size=256",
     partyColor: "bg-orange-500",
   },
 ];
@@ -58,19 +59,21 @@ const FeaturedCandidates = () => {
               Explore comprehensive profiles of candidates contesting in Nepal's 2082 elections.
             </p>
           </div>
-          <Button variant="outline" className="self-start md:self-auto">
-            View All Candidates
-            <ArrowRight className="h-4 w-4 ml-2" />
-          </Button>
+          <Link href="/candidates">
+            <Button variant="outline" className="self-start md:self-auto">
+              View All Candidates
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Button>
+          </Link>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {candidates.map((candidate, index) => (
-            <Card 
-              key={candidate.id} 
-              className="group overflow-hidden border-border hover:border-primary/50 transition-all duration-300 shadow-card hover:shadow-elevated cursor-pointer animate-fade-in"
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
+            <Link key={candidate.id} href={`/candidates/${candidate.id}`}>
+              <Card 
+                className="group overflow-hidden border-border hover:border-primary/50 transition-all duration-300 shadow-card hover:shadow-elevated cursor-pointer animate-fade-in"
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
               <CardContent className="p-0">
                 {/* Image */}
                 <div className="relative aspect-[4/3] bg-secondary overflow-hidden">
@@ -100,6 +103,7 @@ const FeaturedCandidates = () => {
                 </div>
               </CardContent>
             </Card>
+            </Link>
           ))}
         </div>
       </div>

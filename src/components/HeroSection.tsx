@@ -1,14 +1,20 @@
+"use client";
+
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Search, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 const HeroSection = () => {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Searching for:", searchQuery);
+    if (searchQuery.trim()) {
+      router.push(`/candidates?search=${encodeURIComponent(searchQuery)}`);
+    }
   };
 
   return (
