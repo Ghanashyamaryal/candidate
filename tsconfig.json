@@ -22,6 +22,7 @@
     "paths": {
       "@/*": ["./src/*"]
     },
+    "types": ["node", "react", "react-dom"],
     "noImplicitAny": false,
     "noUnusedParameters": false,
     "noUnusedLocals": false,

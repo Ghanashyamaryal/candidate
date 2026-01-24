@@ -1,49 +1,22 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowRight, MapPin, Users } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, MapPin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-
-const candidates = [
-  {
-    id: 7,
-    name: "KP Sharma Oli",
-    party: "CPN-UML",
-    constituency: "Jhapa-5",
-    position: "Prime Minister",
-    image: "https://ui-avatars.com/api/?name=KP+Sharma+Oli&background=2563EB&color=fff&size=256",
-    partyColor: "bg-blue-600",
-  },
-  {
-    id: 8,
-    name: "Sher Bahadur Deuba",
-    party: "Nepali Congress",
-    constituency: "Dadeldhura-1",
-    position: "Former Prime Minister",
-    image: "https://ui-avatars.com/api/?name=Sher+Bahadur+Deuba&background=DC2626&color=fff&size=256",
-    partyColor: "bg-red-500",
-  },
-  {
-    id: 6,
-    name: "Pushpa Kamal Dahal",
-    party: "CPN (Maoist Centre)",
-    constituency: "Gorkha-2",
-    position: "Former Prime Minister",
-    image: "https://ui-avatars.com/api/?name=Pushpa+Kamal+Dahal&background=B91C1C&color=fff&size=256",
-    partyColor: "bg-red-700",
-  },
-  {
-    id: 5,
-    name: "Rabi Lamichhane",
-    party: "Rastriya Swatantra Party",
-    constituency: "Chitwan-2",
-    position: "RSP President",
-    image: "https://ui-avatars.com/api/?name=Rabi+Lamichhane&background=F97316&color=fff&size=256",
-    partyColor: "bg-orange-500",
-  },
-];
+import { useGetFeaturedCandidatesQuery } from "@/lib/graphql/generated";
 
 const FeaturedCandidates = () => {
+  const { data, isLoading, error } = useGetFeaturedCandidatesQuery({ limit: 4 });
+
+  const candidates = data?.allCandidate ?? [];
+
+  if (error) {
+    return null;
+  }
+
   return (
     <section className="py-20 bg-background">
       <div className="container mx-auto px-4">
@@ -67,45 +40,75 @@ const FeaturedCandidates = () => {
           </Link>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {candidates.map((candidate, index) => (
-            <Link key={candidate.id} href={`/candidates/${candidate.id}`}>
-              <Card 
-                className="group overflow-hidden border-border hover:border-primary/50 transition-all duration-300 shadow-card hover:shadow-elevated cursor-pointer animate-fade-in"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-              <CardContent className="p-0">
-                {/* Image */}
-                <div className="relative aspect-[4/3] bg-secondary overflow-hidden">
-                  <img
-                    src={candidate.image}
-                    alt={candidate.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className={`absolute top-3 left-3 w-3 h-3 ${candidate.partyColor} rounded-full`} />
-                </div>
-                
-                {/* Content */}
-                <div className="p-4">
-                  <Badge variant="secondary" className="mb-2 text-xs">
-                    {candidate.position}
-                  </Badge>
-                  <h3 className="font-serif text-lg font-bold text-foreground group-hover:text-primary transition-colors">
-                    {candidate.name}
-                  </h3>
-                  <p className="text-sm text-accent font-medium mt-1">
-                    {candidate.party}
-                  </p>
-                  <div className="flex items-center gap-1 text-muted-foreground text-sm mt-2">
-                    <MapPin className="h-3 w-3" />
-                    {candidate.constituency}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            </Link>
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center items-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : candidates.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">No featured candidates available.</p>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {candidates.map((candidate, index) => (
+              <Link key={candidate._id} href={`/candidates/${candidate.slug?.current}`}>
+                <Card
+                  className="group overflow-hidden border-border hover:border-primary/50 transition-all duration-300 shadow-card hover:shadow-elevated cursor-pointer animate-fade-in h-full"
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  <CardContent className="p-0">
+                    {/* Image */}
+                    <div className="relative aspect-[4/3] bg-secondary overflow-hidden">
+                      {candidate.image?.asset?.url ? (
+                        <Image
+                          src={candidate.image.asset.url}
+                          alt={candidate.name ?? ""}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-muted">
+                          <span className="text-4xl text-muted-foreground">
+                            {candidate.name?.charAt(0) ?? "?"}
+                          </span>
+                        </div>
+                      )}
+                      {candidate.party?.hexColor && (
+                        <div
+                          className="absolute top-3 left-3 w-3 h-3 rounded-full"
+                          style={{ backgroundColor: candidate.party.hexColor }}
+                        />
+                      )}
+                    </div>
+
+                    {/* Content */}
+                    <div className="p-4">
+                      {candidate.position && (
+                        <Badge variant="secondary" className="mb-2 text-xs">
+                          {candidate.position}
+                        </Badge>
+                      )}
+                      <h3 className="font-serif text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+                        {candidate.name}
+                      </h3>
+                      {candidate.party?.name && (
+                        <p className="text-sm text-accent font-medium mt-1">
+                          {candidate.party.name}
+                        </p>
+                      )}
+                      {candidate.constituency && (
+                        <div className="flex items-center gap-1 text-muted-foreground text-sm mt-2">
+                          <MapPin className="h-3 w-3" />
+                          {candidate.constituency}
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

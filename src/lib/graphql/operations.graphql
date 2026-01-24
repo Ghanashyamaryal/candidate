@@ -1,0 +1,363 @@
+# ==========================================
+# FRAGMENTS
+# ==========================================
+
+fragment PartyCard on Party {
+  _id
+  name
+  shortName
+  slug {
+    current
+  }
+  color
+  hexColor
+  logo {
+    asset {
+      url
+    }
+  }
+}
+
+fragment PartyDetail on Party {
+  ...PartyCard
+  ideology
+  founded
+  headquarters
+  president
+  seats
+  description
+  website
+  order
+}
+
+fragment ProvinceCard on Province {
+  _id
+  name
+  slug {
+    current
+  }
+  capital
+  order
+}
+
+fragment ProvinceDetail on Province {
+  ...ProvinceCard
+  districts
+  federalSeats
+  provincialSeats
+}
+
+fragment CandidateCard on Candidate {
+  _id
+  name
+  slug {
+    current
+  }
+  image {
+    asset {
+      url
+    }
+  }
+  position
+  education
+  experience
+  constituency
+  district
+  featured
+  party {
+    _id
+    name
+    shortName
+    color
+    hexColor
+  }
+  province {
+    _id
+    name
+  }
+}
+
+fragment CandidateDetail on Candidate {
+  _id
+  name
+  slug {
+    current
+  }
+  image {
+    asset {
+      url
+    }
+  }
+  position
+  education
+  experience
+  constituency
+  district
+  age
+  dob
+  address
+  phone
+  email
+  website
+  facebook
+  twitter
+  bio
+  manifesto
+  achievements
+  criminalRecord
+  featured
+  order
+  assetDeclaration {
+    property
+    cash
+    investments
+    vehicles
+    loans
+  }
+  politicalHistory {
+    year
+    position
+    description
+  }
+  party {
+    ...PartyDetail
+  }
+  province {
+    ...ProvinceDetail
+  }
+}
+
+fragment AuthorCard on Author {
+  _id
+  name
+  slug {
+    current
+  }
+  image {
+    asset {
+      url
+    }
+  }
+}
+
+fragment AuthorDetail on Author {
+  ...AuthorCard
+  bio
+}
+
+fragment BlogPostCard on BlogPost {
+  _id
+  title
+  slug {
+    current
+  }
+  excerpt
+  featuredImage {
+    asset {
+      url
+    }
+  }
+  category
+  publishedAt
+  readTime
+  featured
+  author {
+    ...AuthorCard
+  }
+}
+
+fragment BlogPostDetail on BlogPost {
+  _id
+  title
+  slug {
+    current
+  }
+  excerpt
+  featuredImage {
+    asset {
+      url
+    }
+  }
+  category
+  publishedAt
+  readTime
+  featured
+  contentRaw
+  author {
+    ...AuthorDetail
+  }
+}
+
+# ==========================================
+# CANDIDATE QUERIES
+# ==========================================
+
+query GetAllCandidates {
+  allCandidate(sort: [{ order: ASC }, { name: ASC }]) {
+    ...CandidateCard
+  }
+}
+
+query GetFeaturedCandidates($limit: Int = 4) {
+  allCandidate(
+    where: { featured: { eq: true } }
+    sort: [{ order: ASC }]
+    limit: $limit
+  ) {
+    ...CandidateCard
+  }
+}
+
+query GetCandidateBySlug($slug: String!) {
+  allCandidate(where: { slug: { current: { eq: $slug } } }, limit: 1) {
+    ...CandidateDetail
+  }
+}
+
+query GetCandidatesByParty($partyId: ID!) {
+  allCandidate(
+    where: { party: { _id: { eq: $partyId } } }
+    sort: [{ order: ASC }, { name: ASC }]
+  ) {
+    ...CandidateCard
+  }
+}
+
+query GetCandidatesByProvince($provinceId: ID!) {
+  allCandidate(
+    where: { province: { _id: { eq: $provinceId } } }
+    sort: [{ order: ASC }, { name: ASC }]
+  ) {
+    ...CandidateCard
+  }
+}
+
+query GetCandidatesForCompare($ids: [ID!]!) {
+  allCandidate(where: { _id: { in: $ids } }) {
+    ...CandidateDetail
+  }
+}
+
+# ==========================================
+# PARTY QUERIES
+# ==========================================
+
+query GetAllParties {
+  allParty(sort: [{ order: ASC }, { seats: DESC }]) {
+    ...PartyDetail
+  }
+}
+
+query GetPartyBySlug($slug: String!) {
+  allParty(where: { slug: { current: { eq: $slug } } }, limit: 1) {
+    ...PartyDetail
+  }
+}
+
+query GetPartiesForFilter {
+  allParty(sort: [{ order: ASC }]) {
+    _id
+    name
+    shortName
+  }
+}
+
+# ==========================================
+# PROVINCE QUERIES
+# ==========================================
+
+query GetAllProvinces {
+  allProvince(sort: [{ order: ASC }]) {
+    ...ProvinceDetail
+  }
+}
+
+query GetProvinceBySlug($slug: String!) {
+  allProvince(where: { slug: { current: { eq: $slug } } }, limit: 1) {
+    ...ProvinceDetail
+  }
+}
+
+query GetProvincesForFilter {
+  allProvince(sort: [{ order: ASC }]) {
+    _id
+    name
+    districts
+  }
+}
+
+# ==========================================
+# BLOG QUERIES
+# ==========================================
+
+query GetAllBlogPosts {
+  allBlogPost(sort: [{ publishedAt: DESC }]) {
+    ...BlogPostCard
+  }
+}
+
+query GetFeaturedBlogPosts($limit: Int = 3) {
+  allBlogPost(
+    where: { featured: { eq: true } }
+    sort: [{ publishedAt: DESC }]
+    limit: $limit
+  ) {
+    ...BlogPostCard
+  }
+}
+
+query GetLatestBlogPosts($limit: Int = 3) {
+  allBlogPost(sort: [{ publishedAt: DESC }], limit: $limit) {
+    ...BlogPostCard
+  }
+}
+
+query GetBlogPostBySlug($slug: String!) {
+  allBlogPost(where: { slug: { current: { eq: $slug } } }, limit: 1) {
+    ...BlogPostDetail
+  }
+}
+
+query GetBlogPostsByCategory($category: String!) {
+  allBlogPost(
+    where: { category: { eq: $category } }
+    sort: [{ publishedAt: DESC }]
+  ) {
+    ...BlogPostCard
+  }
+}
+
+# ==========================================
+# AUTHOR QUERIES
+# ==========================================
+
+query GetAllAuthors {
+  allAuthor {
+    ...AuthorDetail
+  }
+}
+
+query GetAuthorBySlug($slug: String!) {
+  allAuthor(where: { slug: { current: { eq: $slug } } }, limit: 1) {
+    ...AuthorDetail
+  }
+}
+
+# ==========================================
+# STATS QUERY (for homepage)
+# ==========================================
+
+query GetStats {
+  candidateCount: allCandidate {
+    _id
+  }
+  partyCount: allParty {
+    _id
+  }
+  provinceCount: allProvince {
+    _id
+  }
+  blogPostCount: allBlogPost {
+    _id
+  }
+}
