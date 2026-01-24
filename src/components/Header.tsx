@@ -9,11 +9,11 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navItems = [
-    { label: "Home", href: "/" },
     { label: "Candidates", href: "/candidates" },
+    { label: "How Elections Work", href: "/how-elections-work" },
+    { label: "Voter Guide", href: "/voter-guide" },
     { label: "Compare", href: "/compare" },
     { label: "Blog", href: "/blog" },
-    { label: "About", href: "/about" },
   ];
 
   return (
