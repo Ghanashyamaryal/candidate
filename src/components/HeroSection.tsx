@@ -34,14 +34,14 @@ const HeroSection = () => {
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-2 rounded-full text-sm font-medium mb-6 animate-fade-in">
+          <div className="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-2 rounded-full text-xs md:text-sm font-medium mb-6 animate-fade-in">
             <span className="w-2 h-2 bg-accent rounded-full animate-pulse" />
             Nepal Election 2082 - Be Informed, Vote Wisely
           </div>
 
           {/* Headline */}
           <h1
-            className="font-serif text-4xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 animate-fade-in"
+            className="font-serif text-3xl md:text-4xl lg:text-7xl font-bold text-foreground mb-6 animate-fade-in"
             style={{ animationDelay: "0.1s" }}
           >
             Know Your <span className="text-gradient">Candidate</span>
@@ -49,7 +49,7 @@ const HeroSection = () => {
 
           {/* Subheadline */}
           <p
-            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-fade-in"
+            className="text-base md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-fade-in"
             style={{ animationDelay: "0.2s" }}
           >
             Empowering Nepali citizens with transparent, verified information

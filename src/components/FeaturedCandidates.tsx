@@ -30,17 +30,7 @@ const FeaturedCandidates = () => {
             <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground mt-2">
               Know Your Candidates
             </h2>
-            <p className="text-muted-foreground mt-2 max-w-xl">
-              Explore comprehensive profiles of candidates contesting in Nepal's
-              2082 elections.
-            </p>
           </div>
-          <Link href="/candidates">
-            <Button variant="outline" className="self-start md:self-auto">
-              View All Candidates
-              <ArrowRight className="h-4 w-4 ml-2" />
-            </Button>
-          </Link>
         </div>
 
         {isLoading ? (
@@ -117,6 +107,16 @@ const FeaturedCandidates = () => {
             ))}
           </div>
         )}
+
+        <Link
+          href="/candidates"
+          className="flex flex-row justify-center items-center p-4"
+        >
+          <Button variant="outline" className="self-start md:self-auto">
+            View All Candidates
+            <ArrowRight className="h-4 w-4 ml-2" />
+          </Button>
+        </Link>
       </div>
     </section>
   );

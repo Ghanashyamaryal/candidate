@@ -107,21 +107,27 @@ function CandidatesContent() {
           </div>
         </section>
 
-        {/* Filters */}
-        <section className="py-4 bg-card sticky top-16 z-40">
+        {/* Search - Sticky on mobile */}
+        <section className="py-3 bg-card sticky top-16 z-40 border-b border-border md:border-none">
           <div className="container mx-auto px-4">
-            <div className="flex flex-col md:flex-row gap-4 items-center">
-              <div className="relative flex-1 w-full">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search by name or constituency..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
+            <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by name or constituency..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Filters - Not sticky on mobile */}
+        <section className="py-3 bg-card">
+          <div className="container mx-auto px-4">
+            <div className="flex flex-wrap gap-3 items-center">
               <Select value={selectedParty} onValueChange={setSelectedParty}>
-                <SelectTrigger className="w-full md:w-48">
+                <SelectTrigger className="w-[140px] md:w-48">
                   <SelectValue placeholder="All Parties" />
                 </SelectTrigger>
                 <SelectContent>
@@ -137,7 +143,7 @@ function CandidatesContent() {
                 value={selectedProvince}
                 onValueChange={setSelectedProvince}
               >
-                <SelectTrigger className="w-full md:w-48">
+                <SelectTrigger className="w-[140px] md:w-48">
                   <SelectValue placeholder="All Provinces" />
                 </SelectTrigger>
                 <SelectContent>
@@ -149,7 +155,7 @@ function CandidatesContent() {
                   ))}
                 </SelectContent>
               </Select>
-              <div className="flex gap-2">
+              <div className="hidden md:flex gap-2 ml-auto">
                 <Button
                   variant={viewMode === "grid" ? "default" : "outline"}
                   size="icon"
@@ -191,7 +197,15 @@ function CandidatesContent() {
                   <p className="text-muted-foreground">
                     Showing{" "}
                     <span className="text-foreground font-medium">
-                      {Math.min((currentPage - 1) * ITEMS_PER_PAGE + 1, filteredCandidates.length)}-{Math.min(currentPage * ITEMS_PER_PAGE, filteredCandidates.length)}
+                      {Math.min(
+                        (currentPage - 1) * ITEMS_PER_PAGE + 1,
+                        filteredCandidates.length,
+                      )}
+                      -
+                      {Math.min(
+                        currentPage * ITEMS_PER_PAGE,
+                        filteredCandidates.length,
+                      )}
                     </span>{" "}
                     of{" "}
                     <span className="text-foreground font-medium">
@@ -323,10 +337,14 @@ function CandidatesContent() {
                         .map((page, idx, arr) => (
                           <span key={page} className="flex items-center">
                             {idx > 0 && arr[idx - 1] !== page - 1 && (
-                              <span className="px-2 text-muted-foreground">...</span>
+                              <span className="px-2 text-muted-foreground">
+                                ...
+                              </span>
                             )}
                             <Button
-                              variant={currentPage === page ? "default" : "outline"}
+                              variant={
+                                currentPage === page ? "default" : "outline"
+                              }
                               size="icon"
                               onClick={() => setCurrentPage(page)}
                               className="w-10 h-10"
@@ -340,7 +358,9 @@ function CandidatesContent() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                      onClick={() =>
+                        setCurrentPage((p) => Math.min(totalPages, p + 1))
+                      }
                       disabled={currentPage === totalPages}
                     >
                       <ChevronRight className="h-4 w-4" />
