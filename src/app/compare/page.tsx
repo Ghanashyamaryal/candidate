@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import Header from "@/components/Header";
@@ -40,8 +41,10 @@ type CompareCandidate = CandidateDetailFragment & {
   totalAssets: string;
 };
 
-export default function ComparePage() {
+function CompareContent() {
+  const searchParams = useSearchParams();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [initialized, setInitialized] = useState(false);
 
   const { data, isLoading: loading, error } = useGetAllCandidatesForCompareQuery();
 
@@ -65,15 +68,26 @@ export default function ComparePage() {
     }),
   );
 
-  // Pre-select first two candidates on initial load
+  // Pre-select candidates based on URL param or default to first two
   useEffect(() => {
-    if (allCandidates.length >= 2 && selectedIds.length === 0) {
-      setSelectedIds([
-        allCandidates[0]._id!,
-        allCandidates[1]._id!,
-      ]);
+    if (allCandidates.length >= 1 && !initialized) {
+      const urlCandidateId = searchParams.get("candidates");
+
+      if (urlCandidateId) {
+        // If URL has a candidate, include it and add one more different candidate
+        const otherCandidate = allCandidates.find(c => c._id !== urlCandidateId);
+        if (otherCandidate) {
+          setSelectedIds([urlCandidateId, otherCandidate._id!]);
+        } else {
+          setSelectedIds([urlCandidateId]);
+        }
+      } else if (allCandidates.length >= 2) {
+        // Default: select first two candidates
+        setSelectedIds([allCandidates[0]._id!, allCandidates[1]._id!]);
+      }
+      setInitialized(true);
     }
-  }, [allCandidates, selectedIds.length]);
+  }, [allCandidates, initialized, searchParams]);
 
   const addCandidate = (id: string) => {
     if (!selectedIds.includes(id) && selectedIds.length < 4) {
@@ -566,5 +580,26 @@ export default function ComparePage() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+export default function ComparePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background">
+          <Header />
+          <main className="flex items-center justify-center py-32">
+            <div className="text-center">
+              <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+              <p className="text-muted-foreground">Loading comparison...</p>
+            </div>
+          </main>
+          <Footer />
+        </div>
+      }
+    >
+      <CompareContent />
+    </Suspense>
   );
 }
