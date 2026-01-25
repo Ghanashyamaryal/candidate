@@ -238,6 +238,12 @@ query GetCandidatesForCompare($ids: [ID!]!) {
   }
 }
 
+query GetAllCandidatesForCompare {
+  allCandidate(sort: [{ order: ASC }, { name: ASC }]) {
+    ...CandidateDetail
+  }
+}
+
 # ==========================================
 # PARTY QUERIES
 # ==========================================
