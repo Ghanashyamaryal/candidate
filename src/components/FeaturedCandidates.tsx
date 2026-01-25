@@ -9,7 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { useGetFeaturedCandidatesQuery } from "@/lib/graphql/generated";
 
 const FeaturedCandidates = () => {
-  const { data, isLoading, error } = useGetFeaturedCandidatesQuery({ limit: 4 });
+  const { data, isLoading, error } = useGetFeaturedCandidatesQuery({
+    limit: 8,
+  });
 
   const candidates = data?.allCandidate ?? [];
 
@@ -29,7 +31,8 @@ const FeaturedCandidates = () => {
               Know Your Candidates
             </h2>
             <p className="text-muted-foreground mt-2 max-w-xl">
-              Explore comprehensive profiles of candidates contesting in Nepal's 2082 elections.
+              Explore comprehensive profiles of candidates contesting in Nepal's
+              2082 elections.
             </p>
           </div>
           <Link href="/candidates">
@@ -46,12 +49,17 @@ const FeaturedCandidates = () => {
           </div>
         ) : candidates.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-muted-foreground">No featured candidates available.</p>
+            <p className="text-muted-foreground">
+              No featured candidates available.
+            </p>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {candidates.map((candidate, index) => (
-              <Link key={candidate._id} href={`/candidates/${candidate.slug?.current}`}>
+              <Link
+                key={candidate._id}
+                href={`/candidates/${candidate.slug?.current}`}
+              >
                 <Card
                   className="group overflow-hidden border-border hover:border-primary/50 transition-all duration-300 shadow-card hover:shadow-elevated cursor-pointer animate-fade-in h-full"
                   style={{ animationDelay: `${index * 0.1}s` }}

@@ -29,7 +29,12 @@ const calculateTimeLeft = (): TimeLeft => {
 };
 
 const ElectionCountdown = () => {
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [timeLeft, setTimeLeft] = useState<TimeLeft>({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
 
   useEffect(() => {
     setTimeLeft(calculateTimeLeft());
@@ -49,7 +54,7 @@ const ElectionCountdown = () => {
   ];
 
   return (
-    <section className="py-16 bg-primary text-primary-foreground">
+    <section className="py-8 bg-primary text-primary-foreground">
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="flex items-center justify-center gap-2 mb-4">

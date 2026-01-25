@@ -12,7 +12,14 @@ import { Clock, User, ArrowRight, Loader2 } from "lucide-react";
 import { useGetAllBlogPostsQuery } from "@/lib/graphql/generated";
 import { format } from "date-fns";
 
-const categories = ["All", "Education", "Analysis", "Guide", "Feature", "Opinion"];
+const categories = [
+  "All",
+  "Education",
+  "Analysis",
+  "Guide",
+  "Feature",
+  "Opinion",
+];
 
 export default function BlogContent() {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -40,30 +47,29 @@ export default function BlogContent() {
       <Header />
       <main>
         {/* Hero */}
-        <section className="py-16 bg-secondary/30">
+        <section className="py-8 bg-secondary/30">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl">
               <span className="text-accent font-medium text-sm uppercase tracking-wider">
                 Blog & Insights
               </span>
-              <h1 className="font-serif text-4xl md:text-5xl font-bold text-foreground mt-2 mb-4">
+              <h1 className="font-serif text-2xl md:text-3xl font-bold text-foreground mt-2">
                 Election News & Analysis
               </h1>
-              <p className="text-lg text-muted-foreground">
-                Stay informed with expert analysis, educational guides, and the latest updates on Nepal's political landscape.
-              </p>
             </div>
           </div>
         </section>
 
         {/* Categories */}
-        <section className="py-6 border-b border-border bg-card">
+        <section className="py-4 border-b border-border bg-card">
           <div className="container mx-auto px-4">
             <div className="flex flex-wrap gap-2">
               {categories.map((category) => (
                 <Button
                   key={category}
-                  variant={category === selectedCategory ? "default" : "outline"}
+                  variant={
+                    category === selectedCategory ? "default" : "outline"
+                  }
                   size="sm"
                   onClick={() => setSelectedCategory(category)}
                 >
@@ -75,20 +81,26 @@ export default function BlogContent() {
         </section>
 
         {/* Blog Grid */}
-        <section className="py-16">
+        <section className="py-8">
           <div className="container mx-auto px-4">
             {isLoading ? (
               <div className="flex justify-center items-center py-20">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                <span className="ml-2 text-muted-foreground">Loading articles...</span>
+                <span className="ml-2 text-muted-foreground">
+                  Loading articles...
+                </span>
               </div>
             ) : error ? (
               <div className="text-center py-20">
-                <p className="text-destructive">Failed to load articles. Please try again later.</p>
+                <p className="text-destructive">
+                  Failed to load articles. Please try again later.
+                </p>
               </div>
             ) : filteredPosts.length === 0 ? (
               <div className="text-center py-20">
-                <p className="text-muted-foreground">No articles found in this category.</p>
+                <p className="text-muted-foreground">
+                  No articles found in this category.
+                </p>
               </div>
             ) : (
               <>
