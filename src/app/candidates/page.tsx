@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -34,7 +34,7 @@ import {
 
 const ITEMS_PER_PAGE = 20;
 
-export default function CandidatesPage() {
+function CandidatesContent() {
   const searchParams = useSearchParams();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedParty, setSelectedParty] = useState("all");
@@ -354,5 +354,24 @@ export default function CandidatesPage() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+export default function CandidatesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background">
+          <Header />
+          <main className="flex justify-center items-center py-20">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <span className="ml-2 text-muted-foreground">Loading...</span>
+          </main>
+          <Footer />
+        </div>
+      }
+    >
+      <CandidatesContent />
+    </Suspense>
   );
 }
