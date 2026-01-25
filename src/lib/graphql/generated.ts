@@ -1280,6 +1280,11 @@ export type GetCandidatesForCompareQueryVariables = Exact<{
 
 export type GetCandidatesForCompareQuery = { __typename?: 'RootQuery', allCandidate: Array<{ __typename?: 'Candidate', _id?: string | null, name?: string | null, position?: string | null, education?: string | null, experience?: string | null, constituency?: string | null, district?: string | null, age?: number | null, dob?: any | null, address?: string | null, phone?: string | null, email?: string | null, website?: string | null, facebook?: string | null, twitter?: string | null, bio?: string | null, manifesto?: Array<string | null> | null, achievements?: Array<string | null> | null, criminalRecord?: string | null, featured?: boolean | null, order?: number | null, slug?: { __typename?: 'Slug', current?: string | null } | null, image?: { __typename?: 'Image', asset?: { __typename?: 'SanityImageAsset', url?: string | null } | null } | null, assetDeclaration?: { __typename?: 'AssetDeclaration', property?: string | null, cash?: string | null, investments?: string | null, vehicles?: string | null, loans?: string | null } | null, politicalHistory?: Array<{ __typename?: 'PoliticalHistoryItem', year?: string | null, position?: string | null, description?: string | null } | null> | null, party?: { __typename?: 'Party', ideology?: string | null, founded?: string | null, headquarters?: string | null, president?: string | null, seats?: number | null, description?: string | null, website?: string | null, order?: number | null, _id?: string | null, name?: string | null, shortName?: string | null, color?: string | null, hexColor?: string | null, slug?: { __typename?: 'Slug', current?: string | null } | null, logo?: { __typename?: 'Image', asset?: { __typename?: 'SanityImageAsset', url?: string | null } | null } | null } | null, province?: { __typename?: 'Province', districts?: Array<string | null> | null, federalSeats?: number | null, provincialSeats?: number | null, _id?: string | null, name?: string | null, capital?: string | null, order?: number | null, slug?: { __typename?: 'Slug', current?: string | null } | null } | null }> };
 
+export type GetAllCandidatesForCompareQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetAllCandidatesForCompareQuery = { __typename?: 'RootQuery', allCandidate: Array<{ __typename?: 'Candidate', _id?: string | null, name?: string | null, position?: string | null, education?: string | null, experience?: string | null, constituency?: string | null, district?: string | null, age?: number | null, dob?: any | null, address?: string | null, phone?: string | null, email?: string | null, website?: string | null, facebook?: string | null, twitter?: string | null, bio?: string | null, manifesto?: Array<string | null> | null, achievements?: Array<string | null> | null, criminalRecord?: string | null, featured?: boolean | null, order?: number | null, slug?: { __typename?: 'Slug', current?: string | null } | null, image?: { __typename?: 'Image', asset?: { __typename?: 'SanityImageAsset', url?: string | null } | null } | null, assetDeclaration?: { __typename?: 'AssetDeclaration', property?: string | null, cash?: string | null, investments?: string | null, vehicles?: string | null, loans?: string | null } | null, politicalHistory?: Array<{ __typename?: 'PoliticalHistoryItem', year?: string | null, position?: string | null, description?: string | null } | null> | null, party?: { __typename?: 'Party', ideology?: string | null, founded?: string | null, headquarters?: string | null, president?: string | null, seats?: number | null, description?: string | null, website?: string | null, order?: number | null, _id?: string | null, name?: string | null, shortName?: string | null, color?: string | null, hexColor?: string | null, slug?: { __typename?: 'Slug', current?: string | null } | null, logo?: { __typename?: 'Image', asset?: { __typename?: 'SanityImageAsset', url?: string | null } | null } | null } | null, province?: { __typename?: 'Province', districts?: Array<string | null> | null, federalSeats?: number | null, provincialSeats?: number | null, _id?: string | null, name?: string | null, capital?: string | null, order?: number | null, slug?: { __typename?: 'Slug', current?: string | null } | null } | null }> };
+
 export type GetAllPartiesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1856,6 +1861,57 @@ useSuspenseGetCandidatesForCompareQuery.getKey = (variables: GetCandidatesForCom
 
 
 useGetCandidatesForCompareQuery.fetcher = (variables: GetCandidatesForCompareQueryVariables, options?: RequestInit['headers']) => fetcher<GetCandidatesForCompareQuery, GetCandidatesForCompareQueryVariables>(GetCandidatesForCompareDocument, variables, options);
+
+export const GetAllCandidatesForCompareDocument = `
+    query GetAllCandidatesForCompare {
+  allCandidate(sort: [{order: ASC}, {name: ASC}]) {
+    ...CandidateDetail
+  }
+}
+    ${CandidateDetailFragmentDoc}
+${PartyDetailFragmentDoc}
+${PartyCardFragmentDoc}
+${ProvinceDetailFragmentDoc}
+${ProvinceCardFragmentDoc}`;
+
+export const useGetAllCandidatesForCompareQuery = <
+      TData = GetAllCandidatesForCompareQuery,
+      TError = unknown
+    >(
+      variables?: GetAllCandidatesForCompareQueryVariables,
+      options?: Omit<UseQueryOptions<GetAllCandidatesForCompareQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetAllCandidatesForCompareQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetAllCandidatesForCompareQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['GetAllCandidatesForCompare'] : ['GetAllCandidatesForCompare', variables],
+    queryFn: fetcher<GetAllCandidatesForCompareQuery, GetAllCandidatesForCompareQueryVariables>(GetAllCandidatesForCompareDocument, variables),
+    ...options
+  }
+    )};
+
+useGetAllCandidatesForCompareQuery.getKey = (variables?: GetAllCandidatesForCompareQueryVariables) => variables === undefined ? ['GetAllCandidatesForCompare'] : ['GetAllCandidatesForCompare', variables];
+
+export const useSuspenseGetAllCandidatesForCompareQuery = <
+      TData = GetAllCandidatesForCompareQuery,
+      TError = unknown
+    >(
+      variables?: GetAllCandidatesForCompareQueryVariables,
+      options?: Omit<UseSuspenseQueryOptions<GetAllCandidatesForCompareQuery, TError, TData>, 'queryKey'> & { queryKey?: UseSuspenseQueryOptions<GetAllCandidatesForCompareQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useSuspenseQuery<GetAllCandidatesForCompareQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['GetAllCandidatesForCompareSuspense'] : ['GetAllCandidatesForCompareSuspense', variables],
+    queryFn: fetcher<GetAllCandidatesForCompareQuery, GetAllCandidatesForCompareQueryVariables>(GetAllCandidatesForCompareDocument, variables),
+    ...options
+  }
+    )};
+
+useSuspenseGetAllCandidatesForCompareQuery.getKey = (variables?: GetAllCandidatesForCompareQueryVariables) => variables === undefined ? ['GetAllCandidatesForCompareSuspense'] : ['GetAllCandidatesForCompareSuspense', variables];
+
+
+useGetAllCandidatesForCompareQuery.fetcher = (variables?: GetAllCandidatesForCompareQueryVariables, options?: RequestInit['headers']) => fetcher<GetAllCandidatesForCompareQuery, GetAllCandidatesForCompareQueryVariables>(GetAllCandidatesForCompareDocument, variables, options);
 
 export const GetAllPartiesDocument = `
     query GetAllParties {

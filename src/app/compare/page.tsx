@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,88 +30,23 @@ import {
   AlertTriangle,
   History,
 } from "lucide-react";
-import { client, getImageUrl } from "@/lib/sanity/client";
-import type { Candidate } from "@/lib/types/sanity";
+import { useGetAllCandidatesForCompareQuery } from "@/lib/graphql/generated";
+import type { CandidateDetailFragment } from "@/lib/graphql/generated";
 
 // Extended candidate type for comparison
-interface CompareCandidate extends Candidate {
+type CompareCandidate = CandidateDetailFragment & {
   partyColor: string;
   partyName: string;
   totalAssets: string;
-}
+};
 
 export default function ComparePage() {
-  const [allCandidates, setAllCandidates] = useState<CompareCandidate[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function fetchCandidates() {
-      try {
-        const query = `*[_type == "candidate"] | order(order asc) {
-          _id,
-          name,
-          slug,
-          image,
-          position,
-          age,
-          dob,
-          education,
-          experience,
-          constituency,
-          district,
-          bio,
-          manifesto,
-          achievements,
-          criminalRecord,
-          assetDeclaration,
-          politicalHistory,
-          "party": party->{
-            _id,
-            name,
-            shortName,
-            color,
-            hexColor
-          },
-          "province": province->{
-            _id,
-            name
-          }
-        }`;
-
-        const candidates = await client.fetch(query);
-
-        // Transform candidates for comparison
-        const transformedCandidates: CompareCandidate[] = candidates.map(
-          (c: Candidate) => ({
-            ...c,
-            partyColor: c.party?.color || "bg-gray-500",
-            partyName: c.party?.name || "Independent",
-            totalAssets: calculateTotalAssets(c.assetDeclaration),
-          }),
-        );
-
-        setAllCandidates(transformedCandidates);
-
-        // Pre-select first two candidates
-        if (transformedCandidates.length >= 2) {
-          setSelectedIds([
-            transformedCandidates[0]._id,
-            transformedCandidates[1]._id,
-          ]);
-        }
-      } catch (error) {
-        console.error("Error fetching candidates:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchCandidates();
-  }, []);
+  const { data, isLoading: loading, error } = useGetAllCandidatesForCompareQuery();
 
   // Calculate total assets from asset declaration
-  function calculateTotalAssets(assets: Candidate["assetDeclaration"]): string {
+  function calculateTotalAssets(assets: CandidateDetailFragment["assetDeclaration"]): string {
     if (!assets) return "Not declared";
     const parts = [assets.property, assets.cash, assets.investments].filter(
       Boolean,
@@ -119,6 +54,26 @@ export default function ComparePage() {
     if (parts.length === 0) return "Not declared";
     return parts.join(" + ");
   }
+
+  // Transform candidates for comparison
+  const allCandidates: CompareCandidate[] = (data?.allCandidate ?? []).map(
+    (c) => ({
+      ...c,
+      partyColor: c.party?.color || "bg-gray-500",
+      partyName: c.party?.name || "Independent",
+      totalAssets: calculateTotalAssets(c.assetDeclaration),
+    }),
+  );
+
+  // Pre-select first two candidates on initial load
+  useEffect(() => {
+    if (allCandidates.length >= 2 && selectedIds.length === 0) {
+      setSelectedIds([
+        allCandidates[0]._id!,
+        allCandidates[1]._id!,
+      ]);
+    }
+  }, [allCandidates, selectedIds.length]);
 
   const addCandidate = (id: string) => {
     if (!selectedIds.includes(id) && selectedIds.length < 4) {
@@ -135,7 +90,7 @@ export default function ComparePage() {
     .filter(Boolean);
 
   const availableCandidates = allCandidates.filter(
-    (c) => !selectedIds.includes(c._id),
+    (c) => c._id && !selectedIds.includes(c._id),
   );
 
   if (loading) {
@@ -194,7 +149,7 @@ export default function ComparePage() {
                   />
                   {candidate.name}
                   <button
-                    onClick={() => removeCandidate(candidate._id)}
+                    onClick={() => removeCandidate(candidate._id!)}
                     className="ml-1 hover:text-destructive"
                   >
                     <X className="h-3 w-3" />
@@ -208,7 +163,7 @@ export default function ComparePage() {
                   </SelectTrigger>
                   <SelectContent>
                     {availableCandidates.map((candidate) => (
-                      <SelectItem key={candidate._id} value={candidate._id}>
+                      <SelectItem key={candidate._id} value={candidate._id!}>
                         <span className="flex items-center gap-2">
                           <span
                             className="w-2 h-2 rounded-full"
@@ -257,21 +212,16 @@ export default function ComparePage() {
                         >
                           <div className="flex flex-col items-center gap-3">
                             <div className="w-20 h-20 rounded-full overflow-hidden bg-muted relative">
-                              {candidate.image ? (
+                              {candidate.image?.asset?.url ? (
                                 <Image
-                                  src={
-                                    getImageUrl(candidate.image, {
-                                      width: 160,
-                                      height: 160,
-                                    }) || "/placeholder.svg"
-                                  }
-                                  alt={candidate.name}
+                                  src={candidate.image.asset.url}
+                                  alt={candidate.name || ""}
                                   fill
                                   className="object-cover"
                                 />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center text-2xl font-bold text-muted-foreground">
-                                  {candidate.name.charAt(0)}
+                                  {candidate.name?.charAt(0)}
                                 </div>
                               )}
                             </div>
