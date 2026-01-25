@@ -189,23 +189,25 @@ export default function CandidateDetailPage() {
           <section className="py-8">
             <div className="container mx-auto px-4">
               <Tabs defaultValue="overview" className="w-full">
-                <TabsList className="w-full justify-start border-b rounded-none bg-transparent h-auto p-0 mb-8">
-                  <TabsTrigger value="overview" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent">
-                    Overview
-                  </TabsTrigger>
-                  <TabsTrigger value="manifesto" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent">
-                    Manifesto
-                  </TabsTrigger>
-                  <TabsTrigger value="history" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent">
-                    Political History
-                  </TabsTrigger>
-                  <TabsTrigger value="assets" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent">
-                    Assets
-                  </TabsTrigger>
-                  <TabsTrigger value="contact" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent">
-                    Contact
-                  </TabsTrigger>
-                </TabsList>
+                <div className="overflow-x-auto -mx-4 px-4 mb-8 scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                  <TabsList className="w-max min-w-full justify-start border-b rounded-none bg-transparent h-auto p-0">
+                    <TabsTrigger value="overview" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent whitespace-nowrap">
+                      Overview
+                    </TabsTrigger>
+                    <TabsTrigger value="manifesto" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent whitespace-nowrap">
+                      Manifesto
+                    </TabsTrigger>
+                    <TabsTrigger value="history" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent whitespace-nowrap">
+                      Political History
+                    </TabsTrigger>
+                    <TabsTrigger value="assets" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent whitespace-nowrap">
+                      Assets
+                    </TabsTrigger>
+                    <TabsTrigger value="contact" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent whitespace-nowrap">
+                      Contact
+                    </TabsTrigger>
+                  </TabsList>
+                </div>
 
                 <TabsContent value="overview" className="space-y-8">
                   <Card>

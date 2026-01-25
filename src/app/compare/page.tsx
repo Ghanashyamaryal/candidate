@@ -1,188 +1,164 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
-import { 
-  X, Plus, Scale, GraduationCap, Briefcase, 
-  MapPin, FileText, Award, Wallet
+import {
+  X,
+  Plus,
+  Scale,
+  GraduationCap,
+  Briefcase,
+  MapPin,
+  FileText,
+  Award,
+  Wallet,
+  Loader2,
+  Calendar,
+  AlertTriangle,
+  History,
 } from "lucide-react";
+import { client, getImageUrl } from "@/lib/sanity/client";
+import type { Candidate } from "@/lib/types/sanity";
 
-// All candidates for selection
-const allCandidates = [
-  {
-    id: 1,
-    name: "Ram Bahadur Sharma",
-    party: "Nepali Congress",
-    constituency: "Kathmandu-1",
-    position: "Parliamentary Candidate",
-    image: "/placeholder.svg",
-    partyColor: "bg-red-500",
-    education: "MA Political Science",
-    experience: "15 years",
-    age: 52,
-    manifesto: [
-      "Improve public transportation",
-      "Create 10,000 new jobs",
-      "Reform education system",
-      "Clean drinking water for all",
-      "Reduce corruption"
-    ],
-    assets: "NPR 3.5 Crore",
-    achievements: 4,
-    criminalRecord: "None"
-  },
-  {
-    id: 2,
-    name: "Sita Devi Thapa",
-    party: "CPN-UML",
-    constituency: "Lalitpur-2",
-    position: "Parliamentary Candidate",
-    image: "/placeholder.svg",
-    partyColor: "bg-blue-600",
-    education: "PhD Economics",
-    experience: "12 years",
-    age: 48,
-    manifesto: [
-      "Economic growth focus",
-      "Industrial development",
-      "Healthcare reform",
-      "Women empowerment",
-      "Infrastructure projects"
-    ],
-    assets: "NPR 2.8 Crore",
-    achievements: 6,
-    criminalRecord: "None"
-  },
-  {
-    id: 3,
-    name: "Krishna Prasad Oli",
-    party: "Maoist Centre",
-    constituency: "Bhaktapur-1",
-    position: "Parliamentary Candidate",
-    image: "/placeholder.svg",
-    partyColor: "bg-red-700",
-    education: "BA Law",
-    experience: "20 years",
-    age: 55,
-    manifesto: [
-      "Land reform",
-      "Social justice",
-      "Federal strengthening",
-      "Employment guarantee",
-      "Agricultural modernization"
-    ],
-    assets: "NPR 1.9 Crore",
-    achievements: 8,
-    criminalRecord: "None"
-  },
-  {
-    id: 4,
-    name: "Gita Kumari Rai",
-    party: "RSP",
-    constituency: "Morang-3",
-    position: "Parliamentary Candidate",
-    image: "/placeholder.svg",
-    partyColor: "bg-orange-500",
-    education: "MBA",
-    experience: "8 years",
-    age: 42,
-    manifesto: [
-      "Youth employment",
-      "Digital Nepal",
-      "Clean politics",
-      "Education reform",
-      "Health insurance for all"
-    ],
-    assets: "NPR 1.2 Crore",
-    achievements: 3,
-    criminalRecord: "None"
-  },
-  {
-    id: 5,
-    name: "Bishnu Prasad Gautam",
-    party: "Nepali Congress",
-    constituency: "Pokhara-1",
-    position: "Provincial Candidate",
-    image: "/placeholder.svg",
-    partyColor: "bg-red-500",
-    education: "BSc Engineering",
-    experience: "10 years",
-    age: 45,
-    manifesto: [
-      "Tourism development",
-      "Environmental protection",
-      "Local governance",
-      "Road connectivity",
-      "Skill development"
-    ],
-    assets: "NPR 2.1 Crore",
-    achievements: 5,
-    criminalRecord: "None"
-  },
-  {
-    id: 6,
-    name: "Kamala Shrestha",
-    party: "CPN-UML",
-    constituency: "Chitwan-2",
-    position: "Parliamentary Candidate",
-    image: "/placeholder.svg",
-    partyColor: "bg-blue-600",
-    education: "MA Sociology",
-    experience: "18 years",
-    age: 50,
-    manifesto: [
-      "Social welfare",
-      "Senior citizen support",
-      "Women's rights",
-      "Community development",
-      "Cultural preservation"
-    ],
-    assets: "NPR 2.5 Crore",
-    achievements: 7,
-    criminalRecord: "None"
-  },
-];
+// Extended candidate type for comparison
+interface CompareCandidate extends Candidate {
+  partyColor: string;
+  partyName: string;
+  totalAssets: string;
+}
 
 export default function ComparePage() {
-  const [selectedCandidates, setSelectedCandidates] = useState<number[]>([1, 2]);
+  const [allCandidates, setAllCandidates] = useState<CompareCandidate[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchCandidates() {
+      try {
+        const query = `*[_type == "candidate"] | order(order asc) {
+          _id,
+          name,
+          slug,
+          image,
+          position,
+          age,
+          dob,
+          education,
+          experience,
+          constituency,
+          district,
+          bio,
+          manifesto,
+          achievements,
+          criminalRecord,
+          assetDeclaration,
+          politicalHistory,
+          "party": party->{
+            _id,
+            name,
+            shortName,
+            color,
+            hexColor
+          },
+          "province": province->{
+            _id,
+            name
+          }
+        }`;
+
+        const candidates = await client.fetch(query);
+
+        // Transform candidates for comparison
+        const transformedCandidates: CompareCandidate[] = candidates.map(
+          (c: Candidate) => ({
+            ...c,
+            partyColor: c.party?.color || "bg-gray-500",
+            partyName: c.party?.name || "Independent",
+            totalAssets: calculateTotalAssets(c.assetDeclaration),
+          }),
+        );
+
+        setAllCandidates(transformedCandidates);
+
+        // Pre-select first two candidates
+        if (transformedCandidates.length >= 2) {
+          setSelectedIds([
+            transformedCandidates[0]._id,
+            transformedCandidates[1]._id,
+          ]);
+        }
+      } catch (error) {
+        console.error("Error fetching candidates:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchCandidates();
+  }, []);
+
+  // Calculate total assets from asset declaration
+  function calculateTotalAssets(assets: Candidate["assetDeclaration"]): string {
+    if (!assets) return "Not declared";
+    const parts = [assets.property, assets.cash, assets.investments].filter(
+      Boolean,
+    );
+    if (parts.length === 0) return "Not declared";
+    return parts.join(" + ");
+  }
 
   const addCandidate = (id: string) => {
-    const numId = parseInt(id);
-    if (!selectedCandidates.includes(numId) && selectedCandidates.length < 4) {
-      setSelectedCandidates([...selectedCandidates, numId]);
+    if (!selectedIds.includes(id) && selectedIds.length < 4) {
+      setSelectedIds([...selectedIds, id]);
     }
   };
 
-  const removeCandidate = (id: number) => {
-    setSelectedCandidates(selectedCandidates.filter(c => c !== id));
+  const removeCandidate = (id: string) => {
+    setSelectedIds(selectedIds.filter((c) => c !== id));
   };
 
-  const candidatesToCompare = selectedCandidates.map(id => 
-    allCandidates.find(c => c.id === id)!
-  ).filter(Boolean);
+  const candidatesToCompare = selectedIds
+    .map((id) => allCandidates.find((c) => c._id === id)!)
+    .filter(Boolean);
 
   const availableCandidates = allCandidates.filter(
-    c => !selectedCandidates.includes(c.id)
+    (c) => !selectedIds.includes(c._id),
   );
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="flex items-center justify-center py-32">
+          <div className="text-center">
+            <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+            <p className="text-muted-foreground">Loading candidates...</p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <main>
         {/* Hero */}
-        <section className="py-12 bg-secondary/30">
+        <section className="py-4 bg-secondary/30">
           <div className="container mx-auto px-4">
             <div className="text-center max-w-2xl mx-auto">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -192,7 +168,8 @@ export default function ComparePage() {
                 Compare Candidates
               </h1>
               <p className="text-muted-foreground">
-                Compare up to 4 candidates side-by-side to make an informed voting decision.
+                Compare up to 4 candidates side-by-side to make an informed
+                voting decision.
               </p>
             </div>
           </div>
@@ -203,31 +180,46 @@ export default function ComparePage() {
           <div className="container mx-auto px-4">
             <div className="flex flex-wrap items-center gap-4">
               <span className="text-sm text-muted-foreground">Comparing:</span>
-              {candidatesToCompare.map(candidate => (
-                <Badge 
-                  key={candidate.id} 
+              {candidatesToCompare.map((candidate) => (
+                <Badge
+                  key={candidate._id}
                   variant="secondary"
                   className="flex items-center gap-2 py-1.5 px-3"
                 >
-                  <span className={`w-2 h-2 ${candidate.partyColor} rounded-full`} />
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{
+                      backgroundColor: candidate.party?.hexColor || "#6B7280",
+                    }}
+                  />
                   {candidate.name}
-                  <button 
-                    onClick={() => removeCandidate(candidate.id)}
+                  <button
+                    onClick={() => removeCandidate(candidate._id)}
                     className="ml-1 hover:text-destructive"
                   >
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
               ))}
-              {selectedCandidates.length < 4 && availableCandidates.length > 0 && (
+              {selectedIds.length < 4 && availableCandidates.length > 0 && (
                 <Select onValueChange={addCandidate}>
-                  <SelectTrigger className="w-[200px]">
+                  <SelectTrigger className="w-[250px]">
                     <SelectValue placeholder="Add candidate..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {availableCandidates.map(candidate => (
-                      <SelectItem key={candidate.id} value={candidate.id.toString()}>
-                        {candidate.name}
+                    {availableCandidates.map((candidate) => (
+                      <SelectItem key={candidate._id} value={candidate._id}>
+                        <span className="flex items-center gap-2">
+                          <span
+                            className="w-2 h-2 rounded-full"
+                            style={{
+                              backgroundColor:
+                                candidate.party?.hexColor || "#6B7280",
+                            }}
+                          />
+                          {candidate.name} (
+                          {candidate.party?.shortName || "IND"})
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -243,36 +235,61 @@ export default function ComparePage() {
             {candidatesToCompare.length < 2 ? (
               <Card className="p-12 text-center">
                 <Plus className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Select at least 2 candidates</h3>
+                <h3 className="text-xl font-semibold mb-2">
+                  Select at least 2 candidates
+                </h3>
                 <p className="text-muted-foreground">
                   Use the dropdown above to add candidates for comparison.
                 </p>
               </Card>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
+              <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                <table className="w-full min-w-[600px]">
                   <thead>
                     <tr>
-                      <th className="text-left p-4 bg-secondary/50 font-medium text-muted-foreground w-48">
+                      <th className="text-left p-4 bg-secondary/50 font-medium text-muted-foreground w-32 md:w-48">
                         Criteria
                       </th>
-                      {candidatesToCompare.map(candidate => (
-                        <th key={candidate.id} className="p-4 bg-secondary/50 min-w-[200px]">
+                      {candidatesToCompare.map((candidate) => (
+                        <th
+                          key={candidate._id}
+                          className="p-4 bg-secondary/50 min-w-[220px]"
+                        >
                           <div className="flex flex-col items-center gap-3">
-                            <div className="w-20 h-20 rounded-full overflow-hidden bg-muted">
-                              <img 
-                                src={candidate.image} 
-                                alt={candidate.name}
-                                className="w-full h-full object-cover"
-                              />
+                            <div className="w-20 h-20 rounded-full overflow-hidden bg-muted relative">
+                              {candidate.image ? (
+                                <Image
+                                  src={
+                                    getImageUrl(candidate.image, {
+                                      width: 160,
+                                      height: 160,
+                                    }) || "/placeholder.svg"
+                                  }
+                                  alt={candidate.name}
+                                  fill
+                                  className="object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-2xl font-bold text-muted-foreground">
+                                  {candidate.name.charAt(0)}
+                                </div>
+                              )}
                             </div>
                             <div className="text-center">
                               <div className="flex items-center justify-center gap-2 mb-1">
-                                <span className={`w-3 h-3 ${candidate.partyColor} rounded-full`} />
-                                <span className="text-xs text-accent">{candidate.party}</span>
+                                <span
+                                  className="w-3 h-3 rounded-full"
+                                  style={{
+                                    backgroundColor:
+                                      candidate.party?.hexColor || "#6B7280",
+                                  }}
+                                />
+                                <span className="text-xs text-accent">
+                                  {candidate.party?.name || "Independent"}
+                                </span>
                               </div>
-                              <Link 
-                                href={`/candidates/${candidate.id}`}
+                              <Link
+                                href={`/candidates/${candidate.slug?.current}`}
                                 className="font-serif font-bold text-foreground hover:text-primary transition-colors"
                               >
                                 {candidate.name}
@@ -286,117 +303,265 @@ export default function ComparePage() {
                   <tbody>
                     {/* Constituency */}
                     <tr className="border-b border-border">
-                      <td className="p-4 font-medium flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-primary" />
-                        Constituency
+                      <td className="p-4 font-medium">
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4 text-primary" />
+                          Constituency
+                        </div>
                       </td>
-                      {candidatesToCompare.map(candidate => (
-                        <td key={candidate.id} className="p-4 text-center">
-                          {candidate.constituency}
+                      {candidatesToCompare.map((candidate) => (
+                        <td key={candidate._id} className="p-4 text-center">
+                          <div>{candidate.constituency || "N/A"}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {candidate.province?.name}
+                          </div>
                         </td>
                       ))}
                     </tr>
 
                     {/* Position */}
                     <tr className="border-b border-border bg-secondary/20">
-                      <td className="p-4 font-medium flex items-center gap-2">
-                        <Briefcase className="h-4 w-4 text-primary" />
-                        Position
+                      <td className="p-4 font-medium">
+                        <div className="flex items-center gap-2">
+                          <Briefcase className="h-4 w-4 text-primary" />
+                          Position
+                        </div>
                       </td>
-                      {candidatesToCompare.map(candidate => (
-                        <td key={candidate.id} className="p-4 text-center">
-                          <Badge variant="secondary">{candidate.position}</Badge>
+                      {candidatesToCompare.map((candidate) => (
+                        <td key={candidate._id} className="p-4 text-center">
+                          <Badge variant="secondary">
+                            {candidate.position || "Candidate"}
+                          </Badge>
                         </td>
                       ))}
                     </tr>
 
                     {/* Age */}
                     <tr className="border-b border-border">
-                      <td className="p-4 font-medium">Age</td>
-                      {candidatesToCompare.map(candidate => (
-                        <td key={candidate.id} className="p-4 text-center">
-                          {candidate.age} years
+                      <td className="p-4 font-medium">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4 text-primary" />
+                          Age
+                        </div>
+                      </td>
+                      {candidatesToCompare.map((candidate) => (
+                        <td key={candidate._id} className="p-4 text-center">
+                          {candidate.age ? `${candidate.age} years` : "N/A"}
+                          {candidate.dob && (
+                            <div className="text-xs text-muted-foreground">
+                              Born:{" "}
+                              {new Date(candidate.dob).toLocaleDateString(
+                                "en-US",
+                                {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                },
+                              )}
+                            </div>
+                          )}
                         </td>
                       ))}
                     </tr>
 
                     {/* Education */}
                     <tr className="border-b border-border bg-secondary/20">
-                      <td className="p-4 font-medium flex items-center gap-2">
-                        <GraduationCap className="h-4 w-4 text-primary" />
-                        Education
+                      <td className="p-4 font-medium">
+                        <div className="flex items-center gap-2">
+                          <GraduationCap className="h-4 w-4 text-primary" />
+                          Education
+                        </div>
                       </td>
-                      {candidatesToCompare.map(candidate => (
-                        <td key={candidate.id} className="p-4 text-center">
-                          {candidate.education}
+                      {candidatesToCompare.map((candidate) => (
+                        <td
+                          key={candidate._id}
+                          className="p-4 text-center text-sm"
+                        >
+                          {candidate.education || "N/A"}
                         </td>
                       ))}
                     </tr>
 
                     {/* Experience */}
                     <tr className="border-b border-border">
-                      <td className="p-4 font-medium">Experience</td>
-                      {candidatesToCompare.map(candidate => (
-                        <td key={candidate.id} className="p-4 text-center">
-                          {candidate.experience}
+                      <td className="p-4 font-medium">
+                        <div className="flex items-center gap-2">
+                          <Briefcase className="h-4 w-4 text-primary" />
+                          Experience
+                        </div>
+                      </td>
+                      {candidatesToCompare.map((candidate) => (
+                        <td key={candidate._id} className="p-4 text-center">
+                          {candidate.experience || "N/A"}
                         </td>
                       ))}
                     </tr>
 
                     {/* Assets */}
                     <tr className="border-b border-border bg-secondary/20">
-                      <td className="p-4 font-medium flex items-center gap-2">
-                        <Wallet className="h-4 w-4 text-primary" />
-                        Total Assets
+                      <td className="p-4 font-medium">
+                        <div className="flex items-center gap-2">
+                          <Wallet className="h-4 w-4 text-primary" />
+                          Declared Assets
+                        </div>
                       </td>
-                      {candidatesToCompare.map(candidate => (
-                        <td key={candidate.id} className="p-4 text-center font-medium">
-                          {candidate.assets}
+                      {candidatesToCompare.map((candidate) => (
+                        <td key={candidate._id} className="p-4 text-center">
+                          <div className="text-sm">
+                            {candidate.assetDeclaration?.property && (
+                              <div>
+                                Property: {candidate.assetDeclaration.property}
+                              </div>
+                            )}
+                            {candidate.assetDeclaration?.cash && (
+                              <div>Cash: {candidate.assetDeclaration.cash}</div>
+                            )}
+                            {candidate.assetDeclaration?.investments && (
+                              <div>
+                                Investments:{" "}
+                                {candidate.assetDeclaration.investments}
+                              </div>
+                            )}
+                            {!candidate.assetDeclaration && "Not declared"}
+                          </div>
                         </td>
                       ))}
                     </tr>
 
                     {/* Achievements */}
                     <tr className="border-b border-border">
-                      <td className="p-4 font-medium flex items-center gap-2">
-                        <Award className="h-4 w-4 text-primary" />
-                        Achievements
+                      <td className="p-4 font-medium align-top">
+                        <div className="flex items-center gap-2">
+                          <Award className="h-4 w-4 text-primary" />
+                          Key Achievements
+                        </div>
                       </td>
-                      {candidatesToCompare.map(candidate => (
-                        <td key={candidate.id} className="p-4 text-center">
-                          {candidate.achievements} notable
+                      {candidatesToCompare.map((candidate) => (
+                        <td key={candidate._id} className="p-4 text-center">
+                          {candidate.achievements &&
+                          candidate.achievements.length > 0 ? (
+                            <ul className="text-sm space-y-1">
+                              {candidate.achievements
+                                .slice(0, 3)
+                                .map((item, index) => (
+                                  <li key={index}>
+                                    <span className="text-accent">• </span>
+                                    <span>{item}</span>
+                                  </li>
+                                ))}
+                              {candidate.achievements.length > 3 && (
+                                <li className="text-xs text-muted-foreground">
+                                  +{candidate.achievements.length - 3} more
+                                </li>
+                              )}
+                            </ul>
+                          ) : (
+                            <span className="text-muted-foreground text-sm">
+                              No data
+                            </span>
+                          )}
                         </td>
                       ))}
                     </tr>
 
-                    {/* Criminal Record */}
+                    {/* Alleged Cases */}
                     <tr className="border-b border-border bg-secondary/20">
-                      <td className="p-4 font-medium">Criminal Record</td>
-                      {candidatesToCompare.map(candidate => (
-                        <td key={candidate.id} className="p-4 text-center">
-                          <Badge variant={candidate.criminalRecord === "None" ? "default" : "destructive"}>
-                            {candidate.criminalRecord}
+                      <td className="p-4 font-medium">
+                        <div className="flex items-center gap-2">
+                          <AlertTriangle className="h-4 w-4 text-primary" />
+                          Alleged Cases
+                        </div>
+                      </td>
+                      {candidatesToCompare.map((candidate) => (
+                        <td key={candidate._id} className="p-4 text-center">
+                          <Badge
+                            variant={
+                              !candidate.criminalRecord ||
+                              candidate.criminalRecord === "None"
+                                ? "default"
+                                : "destructive"
+                            }
+                          >
+                            {candidate.criminalRecord || "No pending cases"}
                           </Badge>
                         </td>
                       ))}
                     </tr>
 
-                    {/* Manifesto */}
+                    {/* Manifesto / Key Promises */}
                     <tr className="border-b border-border">
-                      <td className="p-4 font-medium flex items-center gap-2">
-                        <FileText className="h-4 w-4 text-primary" />
-                        Key Promises
+                      <td className="p-4 font-medium align-top">
+                        <div className="flex items-center gap-2">
+                          <FileText className="h-4 w-4 text-primary" />
+                          Key Promises
+                        </div>
                       </td>
-                      {candidatesToCompare.map(candidate => (
-                        <td key={candidate.id} className="p-4">
-                          <ul className="text-sm text-left space-y-2">
-                            {candidate.manifesto.slice(0, 3).map((item, index) => (
-                              <li key={index} className="flex items-start gap-2">
-                                <span className="text-accent">•</span>
-                                {item}
-                              </li>
-                            ))}
-                          </ul>
+                      {candidatesToCompare.map((candidate) => (
+                        <td key={candidate._id} className="p-4 text-center">
+                          {candidate.manifesto &&
+                          candidate.manifesto.length > 0 ? (
+                            <ul className="text-sm space-y-1">
+                              {candidate.manifesto
+                                .slice(0, 4)
+                                .map((item, index) => (
+                                  <li key={index}>
+                                    <span className="text-accent">• </span>
+                                    <span>{item}</span>
+                                  </li>
+                                ))}
+                              {candidate.manifesto.length > 4 && (
+                                <li className="text-xs text-muted-foreground">
+                                  +{candidate.manifesto.length - 4} more
+                                </li>
+                              )}
+                            </ul>
+                          ) : (
+                            <span className="text-muted-foreground text-sm">
+                              No data
+                            </span>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+
+                    {/* Political History */}
+                    <tr className="border-b border-border bg-secondary/20">
+                      <td className="p-4 font-medium align-top">
+                        <div className="flex items-center gap-2">
+                          <History className="h-4 w-4 text-primary" />
+                          Political History
+                        </div>
+                      </td>
+                      {candidatesToCompare.map((candidate) => (
+                        <td key={candidate._id} className="p-4 text-center">
+                          {candidate.politicalHistory &&
+                          candidate.politicalHistory.length > 0 ? (
+                            <ul className="text-sm space-y-2">
+                              {candidate.politicalHistory
+                                .slice(0, 3)
+                                .map((item, index) => (
+                                  <li
+                                    key={index}
+                                    className="border-l-2 border-primary/30 pl-2 text-left"
+                                  >
+                                    <div className="font-medium text-xs text-primary">
+                                      {item.year}
+                                    </div>
+                                    <div>{item.position}</div>
+                                  </li>
+                                ))}
+                              {candidate.politicalHistory.length > 3 && (
+                                <li className="text-xs text-muted-foreground">
+                                  +{candidate.politicalHistory.length - 3} more
+                                  positions
+                                </li>
+                              )}
+                            </ul>
+                          ) : (
+                            <span className="text-muted-foreground text-sm">
+                              No data
+                            </span>
+                          )}
                         </td>
                       ))}
                     </tr>
@@ -404,9 +569,9 @@ export default function ComparePage() {
                     {/* Actions */}
                     <tr>
                       <td className="p-4"></td>
-                      {candidatesToCompare.map(candidate => (
-                        <td key={candidate.id} className="p-4 text-center">
-                          <Link href={`/candidates/${candidate.id}`}>
+                      {candidatesToCompare.map((candidate) => (
+                        <td key={candidate._id} className="p-4 text-center">
+                          <Link href={`/candidates/${candidate.slug?.current}`}>
                             <Button variant="outline" size="sm">
                               View Full Profile
                             </Button>
@@ -425,16 +590,24 @@ export default function ComparePage() {
         <section className="py-8 bg-secondary/30">
           <div className="container mx-auto px-4">
             <Card className="p-6">
-              <h3 className="font-serif text-lg font-bold mb-4">Tips for Comparing Candidates</h3>
+              <h3 className="font-serif text-lg font-bold mb-4">
+                Tips for Comparing Candidates
+              </h3>
               <div className="grid md:grid-cols-3 gap-4 text-sm text-muted-foreground">
                 <div>
-                  <strong className="text-foreground">Check Experience:</strong> Look at their political history and what they've achieved in previous roles.
+                  <strong className="text-foreground">Check Experience:</strong>{" "}
+                  Look at their political history and what they've achieved in
+                  previous roles.
                 </div>
                 <div>
-                  <strong className="text-foreground">Review Manifesto:</strong> Compare their promises and see which align with your priorities.
+                  <strong className="text-foreground">Review Manifesto:</strong>{" "}
+                  Compare their promises and see which align with your
+                  priorities.
                 </div>
                 <div>
-                  <strong className="text-foreground">Verify Assets:</strong> Asset declarations help understand their financial transparency.
+                  <strong className="text-foreground">Verify Assets:</strong>{" "}
+                  Asset declarations help understand their financial
+                  transparency.
                 </div>
               </div>
             </Card>

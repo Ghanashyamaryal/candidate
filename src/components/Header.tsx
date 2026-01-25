@@ -1,12 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Menu, X, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const router = useRouter();
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/candidates?search=${encodeURIComponent(searchQuery.trim())}`);
+      setIsSearchOpen(false);
+      setSearchQuery("");
+    }
+  };
 
   const navItems = [
     { label: "Candidates", href: "/candidates" },
@@ -23,7 +44,9 @@ const Header = () => {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
             <div className="w-10 h-10 bg-hero-gradient rounded-lg flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-lg">K</span>
+              <span className="text-primary-foreground font-bold text-lg">
+                K
+              </span>
             </div>
             <span className="font-serif text-xl font-bold text-foreground">
               KnowYour<span className="text-accent">Candidate</span>
@@ -43,12 +66,11 @@ const Header = () => {
             ))}
           </nav>
 
-          {/* Search & CTA */}
-          <div className="hidden md:flex items-center gap-4">
-            <Button variant="ghost" size="icon">
+          {/* Search */}
+          <div className="hidden md:flex items-center">
+            <Button variant="ghost" size="icon" onClick={() => setIsSearchOpen(true)}>
               <Search className="h-5 w-5" />
             </Button>
-            <Button variant="accent">Get Involved</Button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -56,7 +78,11 @@ const Header = () => {
             className="md:hidden p-2"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
-            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {isMenuOpen ? (
+              <X className="h-6 w-6" />
+            ) : (
+              <Menu className="h-6 w-6" />
+            )}
           </button>
         </div>
 
@@ -73,12 +99,33 @@ const Header = () => {
                 {item.label}
               </Link>
             ))}
-            <Button variant="accent" className="w-full mt-4">
-              Get Involved
-            </Button>
           </nav>
         )}
       </div>
+
+      {/* Search Dialog */}
+      <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Search Candidates</DialogTitle>
+            <DialogDescription>
+              Search for candidates by name or constituency
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSearch} className="flex gap-2">
+            <Input
+              placeholder="Enter name or constituency..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              autoFocus
+            />
+            <Button type="submit" variant="default">
+              <Search className="h-4 w-4 mr-2" />
+              Search
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </header>
   );
 };

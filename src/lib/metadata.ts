@@ -95,6 +95,14 @@ export function createMetadata({
       yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION,
       yahoo: process.env.NEXT_PUBLIC_YAHOO_VERIFICATION,
     },
+    icons: {
+      icon: [
+        { url: "/logo.jpg", type: "image/jpeg" },
+      ],
+      apple: [
+        { url: "/logo.jpg", type: "image/jpeg" },
+      ],
+    },
   };
 }
 
